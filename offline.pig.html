@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>夢想存錢筒 🐷</title>
     
-    <!-- Icon: 錢袋 Emoji -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
 
     <!-- 離線核心檔案 -->
@@ -29,8 +28,8 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts (Fredoka 只用於裝飾數字，中文全部強制用系統字體) -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -38,6 +37,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['"Microsoft JhengHei"', '"Segoe UI"', 'sans-serif'],
+                        display: ['"Fredoka"', 'cursive'],
                     },
                     colors: {
                         retro: {
@@ -55,7 +55,6 @@
 
     <style>
         body { 
-            /* 強制全域使用微軟正黑體 */
             font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
             background-color: #FFF8E7;
             background-image: radial-gradient(#FFD166 2px, transparent 2px);
@@ -132,6 +131,18 @@
         .accent-EF4444 input[type=range]::-webkit-slider-thumb { background: #EF476F; }
         .accent-8B5CF6 input[type=range]::-webkit-slider-thumb { background: #FF8FAB; }
 
+        /* 步驟指示器 */
+        .step-indicator { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+        .step-dot { 
+            width: 35px; height: 35px; border-radius: 50%; border: 3px solid #073B4C; 
+            display: flex; align-items: center; justify-content: center; font-weight: bold; color: #ccc; background: white;
+            font-family: 'Fredoka', cursive;
+        }
+        .step-dot.active { background: #118AB2; color: white; border-color: #073B4C; }
+        .step-dot.completed { background: #06D6A0; color: white; border-color: #073B4C; }
+        .step-line { flex-grow: 1; height: 4px; background: #ccc; border-radius: 2px; }
+        .step-line.active { background: #073B4C; }
+
         [v-cloak] { display: none; }
     </style>
 </head>
@@ -141,7 +152,7 @@
         
         <!-- 導航列 -->
         <nav class="bg-white border-b-2 border-retro-dark sticky top-0 z-50 px-4 py-3 shadow-sm">
-            <div class="container mx-auto flex justify-between items-center">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center gap-2">
                 <div class="flex items-center gap-2 font-bold text-xl tracking-wide cursor-pointer" @click="view='setup'">
                     <div class="bg-retro-yellow w-10 h-10 rounded-full border-2 border-retro-dark flex items-center justify-center text-xl shadow-retro-sm">🐷</div>
                     <span class="text-retro-dark">夢想存錢筒 <span class="text-gray-400 text-sm font-bold ml-1 hidden sm:inline">| 個人單機版</span></span>
@@ -160,7 +171,6 @@
             <div v-if="view === 'setup'" class="w-full max-w-2xl animate-fade-in">
                 <div class="text-center mb-8">
                     <span class="bg-retro-dark text-white px-4 py-1 rounded-full text-sm font-bold tracking-widest uppercase mb-2 inline-block shadow-retro-sm">Step 1</span>
-                    <!-- 標題字體改為預設 -->
                     <h1 class="text-5xl md:text-6xl font-bold text-retro-dark drop-shadow-sm mb-2">你的夢想是什麼？</h1>
                     <p class="text-gray-500 font-bold">設定一個目標金額，我們來看看要存多久！</p>
                 </div>
@@ -198,70 +208,56 @@
             </div>
 
             <!-- 2. 遊戲主畫面 (Game Loop) -->
-            <div v-if="view === 'game'" class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in items-start">
+            <div v-if="view === 'game'" class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in items-start">
                 
                 <!-- 左側：操作區 (占 7 份) -->
                 <div class="lg:col-span-7 space-y-6">
                     
-                    <!-- 小豬撲滿進度 (手機版置頂) -->
-                    <div class="lg:hidden card-retro p-4 bg-yellow-50 border-retro-yellow">
-                         <div class="flex justify-between items-center mb-2">
-                            <span class="bg-retro-dark text-white text-xs px-3 py-1 rounded-full font-bold">第 {{ year }} 年</span>
-                            <span class="font-bold text-retro-dark">{{ myGoal.name }}</span>
-                        </div>
-                        <div class="piggy-bar-container bg-white h-8">
-                            <div class="piggy-bar-fill" :style="{width: progressPercentage + '%'}"></div>
-                            <div class="piggy-text text-sm">{{ progressPercentage }}%</div>
-                        </div>
-                         <div class="text-center mt-2 font-mono font-bold text-retro-dark">{{ formatMoney(currentAssets) }}</div>
+                    <!-- 步驟指示器 -->
+                    <div class="step-indicator px-2">
+                        <div class="step-dot" :class="{'active': tab==='budget', 'completed': tab==='invest'}">1</div>
+                        <div class="step-line" :class="{'active': tab==='invest'}"></div>
+                        <div class="step-dot" :class="{'active': tab==='invest'}">2</div>
                     </div>
 
                     <!-- 操作卡片 -->
                     <div class="card-retro p-6 bg-white relative z-0">
                         
-                        <!-- 1. 收入與打工 -->
-                        <div class="mb-8">
-                            <h3 class="text-2xl font-bold text-retro-dark mb-4 flex items-center">
-                                <span class="bg-retro-blue text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-2 shadow-retro-sm">1</span> 
-                                收入來源
-                            </h3>
-                            <div class="bg-blue-50 p-5 rounded-2xl border-2 border-retro-blue">
-                                <div class="flex justify-between items-center mb-3">
-                                    <span class="font-bold text-retro-dark text-lg">零用金 (20k/月)</span>
-                                    <span class="font-mono font-bold text-lg">$240,000 /年</span>
+                        <!-- 步驟一：預算 -->
+                        <div v-if="tab === 'budget'" class="animate-fade-in">
+                            <h2 class="text-2xl font-bold text-retro-dark mb-4 border-b-2 border-gray-100 pb-2">步驟一：收入與預算</h2>
+                            
+                            <!-- 收入設定 -->
+                            <div class="bg-blue-50 p-4 rounded-xl border-2 border-retro-blue mb-6">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-bold text-retro-dark">零用金 (20k/月)</span>
+                                    <span class="font-mono font-bold">$240,000 /年</span>
                                 </div>
-                                <div class="flex justify-between items-center pt-3 border-t-2 border-blue-200 border-dashed">
-                                    <label class="flex items-center cursor-pointer select-none group">
-                                        <input type="checkbox" v-model="hasPartTimeJob" class="w-6 h-6 mr-3 accent-retro-blue border-2 border-retro-dark rounded cursor-pointer">
-                                        <span class="font-bold text-retro-dark group-hover:text-retro-blue transition">我要打工 (+5k/月)</span>
+                                <div class="flex justify-between items-center pt-2 border-t border-blue-200 border-dashed">
+                                    <label class="flex items-center cursor-pointer select-none">
+                                        <input type="checkbox" v-model="hasPartTimeJob" class="w-5 h-5 mr-3 accent-retro-blue border-2 border-retro-dark rounded cursor-pointer">
+                                        <span class="font-bold text-retro-dark">我要打工 (+5k/月)</span>
                                     </label>
-                                    <span class="font-mono font-bold text-lg" :class="hasPartTimeJob ? 'text-retro-green' : 'text-gray-400'">
+                                    <span class="font-mono font-bold" :class="hasPartTimeJob ? 'text-retro-green' : 'text-gray-400'">
                                         {{ hasPartTimeJob ? '+$60,000' : '$0' }}
                                     </span>
                                 </div>
-                                <div class="flex justify-between items-center mt-4 pt-3 border-t-2 border-retro-blue bg-white/50 p-2 rounded-lg">
+                                <div class="flex justify-between items-center mt-3 pt-2 border-t-2 border-retro-blue">
                                     <strong class="text-retro-blue">總年收入</strong>
-                                    <span class="text-retro-blue font-mono font-bold text-xl">{{ formatMoney(monthlyIncome * 12) }}</span>
+                                    <span class="text-retro-blue font-mono font-bold text-lg">{{ formatMoney(monthlyIncome * 12) }}</span>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- 2. 預算分配 -->
-                        <div class="mb-8">
-                            <h3 class="text-2xl font-bold text-retro-dark mb-4 flex items-center">
-                                <span class="bg-retro-red text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-2 shadow-retro-sm">2</span> 
-                                每月支出 (預算)
-                            </h3>
-                            <div class="space-y-4 px-2">
+                            <h3 class="font-bold text-lg mb-4 text-retro-dark">每月支出分配</h3>
+                            
+                            <!-- 支出滑桿 (2x2 Grid) -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
                                 <div v-for="(val, key) in myBudget" :key="key">
                                     <div class="flex justify-between text-sm mb-1">
-                                        <span class="font-bold text-retro-dark flex items-center text-lg">
-                                            <span class="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full mr-3 text-sm border-2 border-retro-dark" :class="`bg-${{food:'retro-green', transport:'retro-blue', entertainment:'retro-yellow', others:'retro-red'}[key]}`">
-                                                {{ getEmoji(key) }}
-                                            </span>
-                                            {{ translate(key) }} (月)
+                                        <span class="font-bold text-retro-dark flex items-center">
+                                            {{ getEmoji(key) }} {{ translate(key) }}
                                         </span>
-                                        <span class="font-mono font-bold text-retro-red text-lg">-{{ formatMoney(val) }}</span>
+                                        <span class="font-mono font-bold text-retro-red">-{{ formatMoney(val) }}</span>
                                     </div>
                                     <input type="range" min="0" :max="15000" step="500" 
                                         v-model.number="myBudget[key]" 
@@ -270,7 +266,7 @@
                             </div>
                             
                             <!-- 結餘顯示 -->
-                            <div class="mt-6 p-4 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 flex justify-between items-center">
+                            <div class="mt-8 p-4 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 flex justify-between items-center">
                                 <div>
                                     <strong class="text-retro-dark block text-lg">每月結餘</strong>
                                     <span class="text-xs text-gray-500 font-bold">(將自動投入投資帳戶)</span>
@@ -282,57 +278,70 @@
                                     <div v-if="monthlySavings < 0" class="text-sm text-retro-red font-bold mt-1 animate-pulse">⚠️ 透支了！請減少支出</div>
                                 </div>
                             </div>
+
+                            <button @click="tab='invest'" class="btn-retro bg-retro-blue text-white w-full py-4 rounded-xl mt-6 font-bold text-xl flex items-center justify-center hover:bg-sky-600 transition shadow-retro">
+                                下一步：去投資 ➔
+                            </button>
                         </div>
 
-                        <!-- 3. 投資配置 -->
-                        <div>
-                            <h3 class="text-2xl font-bold text-retro-dark mb-4 flex items-center">
-                                <span class="bg-retro-green text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-2 shadow-retro-sm">3</span> 
-                                投資分配 (結餘)
-                            </h3>
-                            
-                            <div v-if="monthlySavings <= 0" class="bg-red-50 border-2 border-dashed border-retro-red p-6 rounded-xl text-center text-retro-red">
-                                <div class="text-4xl mb-2">💸</div>
-                                <strong class="text-lg">沒有結餘可以投資</strong>
-                                <p class="text-sm mt-1 font-bold">請先調整上方預算，或是選擇打工增加收入。</p>
+                        <!-- 步驟二：投資 -->
+                        <div v-if="tab === 'invest'" class="animate-fade-in">
+                            <div class="flex justify-between items-center mb-4 border-b-2 border-gray-100 pb-2">
+                                <h2 class="text-2xl font-bold text-retro-dark">步驟二：投資配置</h2>
+                                <button @click="tab='budget'" class="text-sm text-gray-400 hover:text-retro-dark font-bold underline">
+                                    ⬅ 回上一步
+                                </button>
                             </div>
 
-                            <div v-else class="space-y-6 px-2">
-                                <div class="grid grid-cols-2 gap-4 mb-4">
-                                     <button @click="setStrategy('conservative')" class="btn-retro py-2 text-sm rounded-lg bg-white text-gray-400 hover:bg-retro-green hover:text-white">🛡️ 穩健策略</button>
-                                     <button @click="setStrategy('aggressive')" class="btn-retro py-2 text-sm rounded-lg bg-white text-gray-400 hover:bg-retro-red hover:text-white">🚀 積極策略</button>
+                            <div v-if="monthlySavings <= 0" class="bg-red-50 border-2 border-dashed border-retro-red p-6 rounded-xl text-center text-retro-red mb-6">
+                                <div class="text-4xl mb-2">💸</div>
+                                <strong class="text-lg">沒有結餘可以投資</strong>
+                                <p class="text-sm mt-1 font-bold">請先回到「預算」分頁減少支出，或是選擇打工增加收入。</p>
+                                <button @click="tab='budget'" class="mt-4 btn-retro bg-white text-retro-red border-retro-red py-2 px-4 text-sm font-bold">回上一步</button>
+                            </div>
+
+                            <div v-else>
+                                <p class="text-sm text-gray-500 mb-6 font-bold bg-gray-100 p-3 rounded-lg border border-gray-200">
+                                    您每個月存下的 <span class="text-retro-blue font-mono text-lg mx-1">{{ formatMoney(monthlySavings) }}</span> 將如何投資？
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- 左：滑桿區 -->
+                                    <div class="space-y-4">
+                                         <div class="flex gap-2 mb-2">
+                                             <button @click="setStrategy('conservative')" class="flex-1 btn-retro py-2 text-xs rounded-lg bg-white text-gray-500 hover:bg-retro-green hover:text-white border-2">🛡️ 穩健</button>
+                                             <button @click="setStrategy('aggressive')" class="flex-1 btn-retro py-2 text-xs rounded-lg bg-white text-gray-500 hover:bg-retro-red hover:text-white border-2">🚀 積極</button>
+                                        </div>
+
+                                        <div v-for="(val, key) in myAllocation" :key="key">
+                                            <div class="flex justify-between text-sm mb-1">
+                                                <span class="font-bold text-retro-dark flex items-center">
+                                                    {{ getEmoji(key) }} {{ translate(key) }}
+                                                </span>
+                                                <span class="font-bold bg-gray-100 px-2 rounded">{{ val }}%</span>
+                                            </div>
+                                            <input type="range" min="0" max="100" step="5" v-model.number="myAllocation[key]" @input="updateChart" :class="getColorClass(key)">
+                                        </div>
+                                        <div class="text-center mt-2" v-if="totalAllocation !== 100">
+                                            <small class="text-retro-red font-bold bg-red-50 px-3 py-1 rounded-full border border-retro-red">⚠️ 目前總和：{{ totalAllocation }}% (請調整至 100%)</small>
+                                        </div>
+                                    </div>
+
+                                    <!-- 右：圖表區 -->
+                                    <div class="flex flex-col items-center justify-center bg-gray-50 rounded-xl border border-gray-200 p-4">
+                                        <div class="h-40 relative w-full flex justify-center"><canvas id="allocationChart"></canvas></div>
+                                        <p class="text-xs text-gray-500 mt-2 text-center font-bold">資產配置預覽</p>
+                                    </div>
                                 </div>
 
-                                <div v-for="(val, key) in myAllocation" :key="key">
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span class="font-bold text-retro-dark flex items-center text-lg">
-                                            <span class="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full mr-2 text-sm border-2 border-retro-dark">
-                                                {{ getEmoji(key) }}
-                                            </span>
-                                            {{ translate(key) }}
-                                        </span>
-                                        <span class="font-bold bg-gray-100 px-3 py-1 rounded-lg border border-gray-300">{{ val }}%</span>
-                                    </div>
-                                    <input type="range" min="0" max="100" step="5" v-model.number="myAllocation[key]" @input="updateChart" :class="getColorClass(key)">
-                                </div>
-                                <div class="text-center mt-2" v-if="totalAllocation !== 100">
-                                    <small class="text-retro-red font-bold bg-red-100 px-3 py-1 rounded-full">⚠️ 目前總和：{{ totalAllocation }}% (請調整至 100%)</small>
-                                </div>
-                                
-                                <!-- 圓餅圖預覽 -->
-                                <div class="h-40 relative flex justify-center mt-4">
-                                    <canvas id="allocationChart"></canvas>
-                                </div>
+                                <!-- 執行按鈕 -->
+                                <button @click="runNextYear" class="btn-retro bg-retro-green text-white w-full py-4 rounded-xl font-bold text-xl hover:bg-emerald-500 disabled:bg-gray-300 disabled:border-gray-300 disabled:shadow-none shadow-retro flex items-center justify-center gap-3 transition transform hover:-translate-y-1 active:translate-y-0 mt-8" :disabled="totalAllocation !== 100">
+                                    <span>📅</span> 開始這一年 (執行)
+                                </button>
                             </div>
                         </div>
 
                     </div>
-
-                    <!-- 下一年按鈕 -->
-                    <button @click="runNextYear" class="btn-retro bg-retro-dark text-white w-full py-5 rounded-2xl font-bold text-2xl hover:bg-gray-800 disabled:bg-gray-300 disabled:border-gray-300 disabled:shadow-none shadow-retro flex items-center justify-center gap-3 transition transform hover:-translate-y-1 active:translate-y-0" :disabled="totalAllocation !== 100 || monthlySavings < 0">
-                        <span>📅</span> 開始這一年 (執行)
-                    </button>
-
                 </div>
 
                 <!-- 右側：儀表板 (占 5 份，電腦版固定顯示) -->
@@ -378,7 +387,6 @@
                                 </span>
                             </div>
                         </div>
-                        
                     </div>
 
                 </div>
@@ -419,7 +427,7 @@
             <!-- 4. 通關畫面 -->
             <div v-if="view === 'success'" class="flex flex-col items-center justify-center h-[80vh] animate-fade-in text-center p-4">
                 <div class="text-9xl mb-6 animate-bounce">🎉</div>
-                <h1 class="text-6xl text-retro-dark mb-4 drop-shadow-sm font-bold">夢想達成！</h1>
+                <h1 class="font-display text-6xl text-retro-dark mb-4 drop-shadow-sm font-bold">夢想達成！</h1>
                 <p class="text-2xl text-gray-500 font-bold mb-10">
                     恭喜你！在第 <span class="text-retro-red text-4xl font-display mx-2">{{ year }}</span> 年存到了目標金額！
                 </p>
@@ -463,6 +471,7 @@
                     const view = ref('setup'); 
                     const year = ref(0);
                     const showEventModal = ref(false);
+                    const inflationTriggered = ref(false);
                     const drawnCardIndices = ref([]);
                     
                     const myGoal = ref({ name: '', amount: 300000 });
@@ -476,6 +485,9 @@
                     const currentEvent = ref({ title: '', desc: '', icon: '' });
                     const lastYearSavings = ref(0);
                     const lastYearReturn = ref(0);
+
+                    // Dummy variables for compatibility
+                    const myGroupName = ref('Player');
 
                     const presetGoals = [
                         { name: '日本交換學生 🇯🇵', amount: 300000, icon: '✈️' },
@@ -534,6 +546,10 @@
 
                     const closeEventModal = () => {
                         showEventModal.value = false;
+                        
+                        // 關鍵邏輯：每年結算後，自動回到「步驟一：預算」
+                        tab.value = 'budget';
+
                         if (currentAssets.value >= myGoal.value.amount) {
                             launchConfetti();
                             view.value = 'success';
@@ -556,6 +572,8 @@
                     const getEmoji = (key) => ({ food: '🍱', transport: '🚌', entertainment: '🎮', others: '🛍️', savings: '🐷', etf: '📈', stocks: '🚀', crypto: '🪙' }[key] || '💰');
                     const getColorClass = (key) => `accent-${{food:'retro-green', transport:'retro-blue', entertainment:'retro-yellow', others:'retro-red', savings:'retro-green', etf:'retro-blue', stocks:'retro-yellow', crypto:'retro-red'}[key]}`;
                     
+                    const calculateExpenseItem = (val) => val; 
+
                     // 快速設定策略
                     const setStrategy = (type) => {
                         if (type === 'conservative') myAllocation.value = { savings: 70, etf: 30, stocks: 0, crypto: 0 };
@@ -630,7 +648,8 @@
                         currentEvent, lastYearSavings, lastYearReturn,
                         presetGoals, selectGoal, startGame, runNextYear, closeEventModal, resetGame,
                         monthlyIncome, monthlySavings, yearlySavings, totalAllocation, progressPercentage,
-                        formatNumber, formatMoney, translate, getEmoji, updateChart, getColorClass, setStrategy
+                        formatNumber, formatMoney, translate, getEmoji, updateChart, getColorClass, calculateExpenseItem, setStrategy,
+                        inflationTriggered
                     };
                 }
             }).mount('#app');
