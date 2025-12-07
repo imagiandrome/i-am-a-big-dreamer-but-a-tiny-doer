@@ -547,7 +547,7 @@
                     const closeEventModal = () => {
                         showEventModal.value = false;
                         
-                        // 關鍵邏輯：每年結算後，自動回到「步驟一：預算」
+                        // 關鍵邏輯：每年結束後，自動回到第一步 (預算規劃)
                         tab.value = 'budget';
 
                         if (currentAssets.value >= myGoal.value.amount) {
@@ -619,10 +619,13 @@
                         if (!ctx) return;
                         const data = [myAllocation.value.savings, myAllocation.value.etf, myAllocation.value.stocks, myAllocation.value.crypto];
                         const bgColors = ['#06D6A0', '#118AB2', '#FFD166', '#EF476F'];
-                        if (chartInstance) {
+                        
+                        // 修正：檢查是否為同一個 Canvas 元素，如果是則更新，否則重建
+                        if (chartInstance && chartInstance.ctx.canvas === ctx) {
                             chartInstance.data.datasets[0].data = data;
                             chartInstance.update();
                         } else {
+                            if (chartInstance) chartInstance.destroy();
                             chartInstance = new Chart(ctx, {
                                 type: 'doughnut',
                                 data: { labels: ['定存', 'ETF', '股票', '虛擬幣'], datasets: [{ data: data, backgroundColor: bgColors, borderWidth: 2, borderColor: '#073B4C' }] },
