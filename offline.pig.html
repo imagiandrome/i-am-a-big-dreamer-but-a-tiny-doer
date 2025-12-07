@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>夢想存錢筒🐷</title>
+    <title>夢想存錢筒 🐷</title>
     
+    <!-- Icon: 錢袋 Emoji -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
 
     <!-- 離線核心檔案 -->
@@ -25,370 +26,416 @@
     
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts (Fredoka 只用於裝飾數字，中文全部強制用系統字體) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Microsoft JhengHei"', '"Segoe UI"', 'sans-serif'],
+                    },
+                    colors: {
+                        retro: {
+                            bg: '#FFF8E7', pink: '#FF8FAB', green: '#06D6A0', yellow: '#FFD166', blue: '#118AB2', red: '#EF476F', dark: '#073B4C',
+                        }
+                    },
+                    boxShadow: {
+                        'retro': '4px 4px 0px 0px rgba(7, 59, 76, 1)', 
+                        'retro-sm': '2px 2px 0px 0px rgba(7, 59, 76, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        :root {
-            --bg-color: #FFF8E7; 
-            --text-color: #073B4C; 
-            --primary: #118AB2; 
-            --secondary: #FFD166; 
-            --accent: #EF476F; 
-            --success: #06D6A0; 
-            --border-color: #073B4C; 
-            --card-bg: #FFFFFF;
-            --font-main: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
-            --font-display: 'Impact', 'Arial Black', sans-serif;
-        }
-
-        body {
-            font-family: var(--font-main);
-            background-color: var(--bg-color);
-            background-image: radial-gradient(var(--secondary) 2px, transparent 2px);
+        body { 
+            /* 強制全域使用微軟正黑體 */
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+            background-color: #FFF8E7;
+            background-image: radial-gradient(#FFD166 2px, transparent 2px);
             background-size: 30px 30px;
-            color: var(--text-color);
-            margin: 0; padding: 0; min-height: 100vh;
-            display: flex; flex-direction: column; align-items: center;
         }
-
-        /* 寬幅容器設計 */
-        .container { 
-            max-width: 1200px; /* 電腦寬度 */
-            width: 95%; 
-            display: flex; flex-direction: column; gap: 20px; padding: 20px 0 50px 0; 
-        }
-
-        /* 雙欄佈局 (Game Layout) */
-        .game-layout {
-            display: grid;
-            grid-template-columns: 1fr 1fr; /* 左右各半 */
-            gap: 25px;
-            align-items: start;
-        }
-
-        /* 左側操作區 */
-        .col-left { display: flex; flex-direction: column; gap: 20px; }
-        /* 右側儀表板 (固定) */
-        .col-right { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 20px; }
-
-        /* RWD: 手機變回單欄 */
-        @media (max-width: 768px) {
-            .game-layout { grid-template-columns: 1fr; }
-            .col-right { position: static; }
-        }
-
-        .card {
-            background: white; border: 3px solid var(--border-color); border-radius: 20px;
-            padding: 25px; box-shadow: 6px 6px 0px 0px rgba(7, 59, 76, 0.15);
-            position: relative; overflow: hidden;
-        }
-
-        /* 標題卡片 */
-        .header-card {
-            background: var(--primary); color: white; border: 3px solid var(--border-color);
-            border-radius: 20px; padding: 20px; box-shadow: 6px 6px 0px 0px rgba(7, 59, 76, 0.2);
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .header-card h2 { margin: 0; font-size: 1.5rem; }
-
-        .btn {
-            background: white; border: 3px solid var(--border-color); padding: 12px 20px;
-            border-radius: 15px; font-weight: 900; font-size: 1.1rem; cursor: pointer;
-            box-shadow: 4px 4px 0px 0px var(--border-color); transition: all 0.1s;
-            display: flex; align-items: center; justify-content: center; gap: 10px;
-            color: var(--text-color); margin-top: 10px;
-        }
-        .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px 0px var(--border-color); }
-        .btn:disabled { background: #eee; color: #aaa; border-color: #aaa; box-shadow: none; cursor: not-allowed; transform: none; }
+        .transition-all { transition: all 0.2s ease; }
         
-        .btn-primary { background-color: var(--primary); color: white; }
-        .btn-success { background-color: var(--success); color: white; }
-        .btn-accent { background-color: var(--accent); color: white; }
-        .btn-yellow { background-color: var(--secondary); }
-
-        /* 小豬撲滿進度條 (加大版) */
-        .piggy-wrapper {
-            width: 100%; height: 50px; border: 3px solid var(--border-color);
-            border-radius: 25px; background: white; margin: 15px 0;
-            position: relative; overflow: hidden; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.1);
-        }
-        .piggy-fill {
-            height: 100%; background: repeating-linear-gradient(45deg, var(--secondary), var(--secondary) 15px, #ffdf85 15px, #ffdf85 30px);
-            width: 0%; transition: width 0.5s ease-out; border-right: 3px solid var(--border-color);
-        }
-        .piggy-icon {
-            position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 1.8rem; z-index: 10;
-        }
-        .piggy-text {
-            position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-            font-weight: 900; font-family: monospace; font-size: 1.2rem; z-index: 20;
-            text-shadow: 2px 2px 0px white; color: var(--text-color); width: 100%; text-align: center;
+        /* 標題字體修正：確保是正黑體 */
+        h1, h2, h3, .role-btn h3 {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif !important;
+            font-weight: 900;
         }
 
-        input[type=text], input[type=number], select {
-            width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: 10px;
-            font-size: 1rem; font-weight: bold; box-sizing: border-box; margin-bottom: 10px;
-            font-family: var(--font-main);
+        /* 復古元件樣式 */
+        .btn-retro {
+            border: 2px solid #073B4C;
+            box-shadow: 4px 4px 0px 0px #073B4C;
+            transition: all 0.1s;
         }
-        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; margin: 15px 0; cursor: pointer; }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
-            background: var(--secondary); border: 2px solid var(--border-color);
-            cursor: pointer; margin-top: -10px; box-shadow: 2px 2px 0px var(--border-color);
+        .btn-retro:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px #073B4C;
         }
-        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: var(--border-color); border-radius: 4px; }
+        .btn-retro:disabled {
+            background-color: #E5E7EB; color: #9CA3AF; border-color: #9CA3AF; box-shadow: none; transform: none; cursor: not-allowed;
+        }
 
-        h1, h2, h3 { margin: 0 0 10px 0; }
-        .text-center { text-align: center; }
-        .flex-between { display: flex; justify-content: space-between; align-items: center; }
-        .money-text { font-family: monospace; font-weight: bold; font-size: 1.2rem; }
+        .card-retro {
+            background: white;
+            border: 2px solid #073B4C;
+            border-radius: 1.5rem;
+            box-shadow: 6px 6px 0px 0px rgba(0,0,0,0.1);
+        }
+
+        /* 選項目標卡片 */
         .goal-card {
-            text-align: center; border: 3px dashed var(--border-color); background: #fffcf5; cursor: pointer; transition: 0.2s;
-            padding: 15px; border-radius: 15px;
+            cursor: pointer; border: 2px dashed #073B4C; background: #FFF; transition: all 0.2s;
         }
-        .goal-card:hover { transform: scale(1.05); background: white; border-style: solid; border-color: var(--primary); }
-        .goal-card.selected { background: var(--primary); color: white; border-style: solid; box-shadow: 4px 4px 0 rgba(0,0,0,0.2); transform: scale(1.05); }
+        .goal-card:hover { transform: scale(1.02); background: #F0F9FF; border-style: solid; }
+        .goal-card.selected { background: #118AB2; color: white; border-style: solid; border-color: #073B4C; }
 
-        .income-block {
-            background-color: #e0f7fa; border: 2px solid var(--primary); border-radius: 15px; padding: 20px; margin-bottom: 20px;
+        /* 小豬撲滿進度條 */
+        .piggy-bar-container {
+            width: 100%; height: 50px; border: 3px solid #073B4C; border-radius: 25px;
+            background: white; overflow: hidden; position: relative;
         }
-        .income-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 1rem; }
+        .piggy-bar-fill {
+            height: 100%; background: repeating-linear-gradient(45deg, #FFD166, #FFD166 15px, #FFC107 15px, #FFC107 30px);
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); border-right: 3px solid #073B4C;
+        }
+        .piggy-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 2rem; z-index: 20; }
+        .piggy-text {
+             position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+             font-weight: 900; font-family: 'Fredoka', monospace; font-size: 1.2rem; z-index: 30; color: #073B4C;
+             text-shadow: 2px 2px 0px white; white-space: nowrap;
+        }
 
-        .navbar {
-            width: 100%; background: white; border-bottom: 3px solid var(--border-color); 
-            padding: 15px 0; display: flex; justify-content: center; z-index: 1000;
+        /* 滑桿樣式 */
+        input[type=range] { 
+            -webkit-appearance: none; background: transparent; cursor: pointer; position: relative; z-index: 20; height: 30px; margin: 10px 0; width: 100%;
         }
-        .nav-content { width: 95%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; }
+        input[type=range]::-webkit-slider-thumb { 
+            -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%; 
+            background: #FFD166; border: 2px solid #073B4C; 
+            cursor: pointer; margin-top: -10px; box-shadow: 2px 2px 0px #073B4C;
+        }
+        input[type=range]::-webkit-slider-runnable-track { 
+            width: 100%; height: 6px; cursor: pointer; background: #073B4C; border-radius: 4px; 
+        }
+
+        .accent-10B981 input[type=range]::-webkit-slider-thumb { background: #06D6A0; }
+        .accent-3B82F6 input[type=range]::-webkit-slider-thumb { background: #118AB2; }
+        .accent-F59E0B input[type=range]::-webkit-slider-thumb { background: #FFD166; }
+        .accent-EF4444 input[type=range]::-webkit-slider-thumb { background: #EF476F; }
+        .accent-8B5CF6 input[type=range]::-webkit-slider-thumb { background: #FF8FAB; }
 
         [v-cloak] { display: none; }
     </style>
 </head>
-<body>
+<body class="text-retro-dark font-sans">
 
-    <div id="app" v-cloak>
+    <div id="app" v-cloak class="min-h-screen flex flex-col">
         
         <!-- 導航列 -->
-        <nav class="navbar">
-            <div class="nav-content">
-                <div style="display: flex; align-items: center; gap: 10px; cursor: pointer;" @click="view='welcome'">
-                    <span style="font-size: 1.8rem;">💰</span>
-                    <span style="font-weight: 900; font-size: 1.5rem; letter-spacing: 1px; color: var(--text-color);">我是大富翁</span>
+        <nav class="bg-white border-b-2 border-retro-dark sticky top-0 z-50 px-4 py-3 shadow-sm">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2 font-bold text-xl tracking-wide cursor-pointer" @click="view='setup'">
+                    <div class="bg-retro-yellow w-10 h-10 rounded-full border-2 border-retro-dark flex items-center justify-center text-xl shadow-retro-sm">🐷</div>
+                    <span class="text-retro-dark">夢想存錢筒 <span class="text-gray-400 text-sm font-bold ml-1 hidden sm:inline">| 個人單機版</span></span>
                 </div>
-                
-                <div v-if="view === 'game'" style="display: flex; gap: 10px;">
-                    <button @click="resetGame" class="btn" style="padding: 5px 15px; font-size: 0.9rem; background: #fff0f0; color: var(--accent); border-color: var(--accent); margin-top:0;">
-                        🔄 放棄重來
+                <div v-if="view === 'game'">
+                     <button @click="resetGame" class="text-sm font-bold text-gray-400 hover:text-retro-red underline transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> 放棄重來
                     </button>
                 </div>
             </div>
         </nav>
 
-        <div class="container">
-
-            <!-- 1. 設定目標畫面 (Setup) - 寬版置中 -->
-            <div v-if="view === 'setup'" class="animate-fade-in" style="max-width: 600px; margin: 0 auto;">
-                <div class="text-center" style="margin-bottom: 40px;">
-                    <div style="font-size: 5rem; margin-bottom: 10px;">🏆</div>
-                    <h1 style="font-family: var(--font-display); font-size: 3rem; color: var(--border-color);">理財目標挑戰</h1>
-                    <p style="font-size: 1.2rem; color: #666;">設定一個夢想，看看你能不能存到錢！</p>
+        <main class="container mx-auto p-4 md:p-8 flex-grow flex flex-col items-center justify-center">
+            
+            <!-- 1. 設定目標畫面 (Setup) -->
+            <div v-if="view === 'setup'" class="w-full max-w-2xl animate-fade-in">
+                <div class="text-center mb-8">
+                    <span class="bg-retro-dark text-white px-4 py-1 rounded-full text-sm font-bold tracking-widest uppercase mb-2 inline-block shadow-retro-sm">Step 1</span>
+                    <!-- 標題字體改為預設 -->
+                    <h1 class="text-5xl md:text-6xl font-bold text-retro-dark drop-shadow-sm mb-2">你的夢想是什麼？</h1>
+                    <p class="text-gray-500 font-bold">設定一個目標金額，我們來看看要存多久！</p>
                 </div>
 
-                <div class="card">
-                    <h3>✨ 你的夢想是什麼？</h3>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+                <div class="card-retro p-8">
+                    <h3 class="font-bold text-lg mb-4 text-retro-dark">🌟 選擇一個夢想：</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         <div v-for="g in presetGoals" :key="g.name" 
-                             class="goal-card" :class="{selected: myGoal.name === g.name}"
+                             class="goal-card p-4 rounded-xl flex flex-col items-center justify-center min-h-[120px]"
+                             :class="{selected: myGoal.name === g.name}"
                              @click="selectGoal(g)">
-                            <div style="font-size: 2.5rem;">{{ g.icon }}</div>
-                            <div style="font-weight: bold; margin-top: 5px; font-size: 1.1rem;">{{ g.name }}</div>
-                            <div style="font-size: 0.9rem; opacity: 0.9;">${{ formatNumber(g.amount) }}</div>
+                            <div class="text-4xl mb-2">{{ g.icon }}</div>
+                            <div class="font-bold text-lg" :class="myGoal.name === g.name ? 'text-white' : 'text-retro-dark'">{{ g.name }}</div>
+                            <div class="text-sm opacity-80 font-mono">${{ formatNumber(g.amount) }}</div>
                         </div>
                     </div>
 
-                    <label style="font-weight: bold;">或是自訂目標：</label>
-                    <input type="text" v-model="myGoal.name" placeholder="例如：買一台單眼相機">
-                    <label style="font-weight: bold;">目標金額：</label>
-                    <input type="number" v-model.number="myGoal.amount" step="1000">
+                    <div class="space-y-4 border-t-2 border-dashed border-gray-200 pt-6">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-600 mb-1">或是自訂目標：</label>
+                            <input type="text" v-model="myGoal.name" placeholder="例如：買一台單眼相機" 
+                                class="w-full px-4 py-3 border-2 border-retro-dark rounded-xl focus:outline-none focus:ring-4 focus:ring-retro-blue font-bold text-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-600 mb-1">目標金額 ($)</label>
+                            <input type="number" v-model.number="myGoal.amount" step="1000"
+                                class="w-full px-4 py-3 border-2 border-retro-dark rounded-xl focus:outline-none focus:ring-4 focus:ring-retro-blue font-bold text-lg font-mono">
+                        </div>
+                    </div>
 
-                    <button @click="startGame" class="btn btn-primary" style="width: 100%; margin-top: 25px; padding: 15px; font-size: 1.3rem;">
+                    <button @click="startGame" class="btn-retro bg-retro-green text-white w-full py-4 rounded-xl mt-8 font-bold text-xl flex items-center justify-center hover:bg-emerald-400 shadow-retro">
                         🚀 開始存錢計畫！
                     </button>
                 </div>
             </div>
 
-            <!-- 2. 遊戲主畫面 (Game Loop) - 雙欄寬版設計 -->
-            <div v-if="view === 'game'" class="animate-fade-in">
+            <!-- 2. 遊戲主畫面 (Game Loop) -->
+            <div v-if="view === 'game'" class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in items-start">
                 
-                <!-- 頂部資訊條 -->
-                <div class="header-card" style="margin-bottom: 25px;">
-                    <div style="display: flex; align-items: center; gap: 15px;">
-                        <span style="background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-weight: bold;">第 {{ year }} 年</span>
-                        <span style="font-size: 1.2rem; font-weight: bold;">目標：{{ myGoal.name }}</span>
-                    </div>
-                    <div style="font-size: 1.5rem; font-weight: 900;">
-                        {{ formatMoney(currentAssets) }}
-                        <span style="font-size: 1rem; opacity: 0.8; font-weight: normal;">/ {{ formatNumber(myGoal.amount) }}</span>
-                    </div>
-                </div>
-
-                <div class="game-layout">
+                <!-- 左側：操作區 (占 7 份) -->
+                <div class="lg:col-span-7 space-y-6">
                     
-                    <!-- 左側：操作區 -->
-                    <div class="col-left">
-                        <!-- 切換分頁按鈕 -->
-                        <div class="card" style="padding: 10px; display: flex; gap: 10px;">
-                            <button @click="tab='budget'" class="btn" :class="tab==='budget'?'btn-yellow':''" style="flex:1; margin-top:0;">
-                                📝 收入與預算
-                            </button>
-                            <button @click="tab='invest'" class="btn" :class="tab==='invest'?'btn-yellow':''" style="flex:1; margin-top:0;">
-                                📈 投資理財
-                            </button>
+                    <!-- 小豬撲滿進度 (手機版置頂) -->
+                    <div class="lg:hidden card-retro p-4 bg-yellow-50 border-retro-yellow">
+                         <div class="flex justify-between items-center mb-2">
+                            <span class="bg-retro-dark text-white text-xs px-3 py-1 rounded-full font-bold">第 {{ year }} 年</span>
+                            <span class="font-bold text-retro-dark">{{ myGoal.name }}</span>
                         </div>
+                        <div class="piggy-bar-container bg-white h-8">
+                            <div class="piggy-bar-fill" :style="{width: progressPercentage + '%'}"></div>
+                            <div class="piggy-text text-sm">{{ progressPercentage }}%</div>
+                        </div>
+                         <div class="text-center mt-2 font-mono font-bold text-retro-dark">{{ formatMoney(currentAssets) }}</div>
+                    </div>
 
-                        <!-- 預算分頁 -->
-                        <div v-if="tab === 'budget'" class="card">
-                            <div class="income-block">
-                                <div class="income-row">
-                                    <span>零用金 (20k/月)</span>
-                                    <span>$240,000 /年</span>
+                    <!-- 操作卡片 -->
+                    <div class="card-retro p-6 bg-white relative z-0">
+                        
+                        <!-- 1. 收入與打工 -->
+                        <div class="mb-8">
+                            <h3 class="text-2xl font-bold text-retro-dark mb-4 flex items-center">
+                                <span class="bg-retro-blue text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-2 shadow-retro-sm">1</span> 
+                                收入來源
+                            </h3>
+                            <div class="bg-blue-50 p-5 rounded-2xl border-2 border-retro-blue">
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="font-bold text-retro-dark text-lg">零用金 (20k/月)</span>
+                                    <span class="font-mono font-bold text-lg">$240,000 /年</span>
                                 </div>
-                                <div class="income-row" style="border-top: 1px dashed #aadde5; padding-top: 5px; margin-top: 5px;">
-                                    <label style="display: flex; align-items: center; cursor: pointer; user-select: none;">
-                                        <input type="checkbox" v-model="hasPartTimeJob" style="width: 20px; height: 20px; margin-right: 10px; accent-color: var(--primary);">
-                                        <span style="font-weight: bold;">我要打工 (+5k/月)</span>
+                                <div class="flex justify-between items-center pt-3 border-t-2 border-blue-200 border-dashed">
+                                    <label class="flex items-center cursor-pointer select-none group">
+                                        <input type="checkbox" v-model="hasPartTimeJob" class="w-6 h-6 mr-3 accent-retro-blue border-2 border-retro-dark rounded cursor-pointer">
+                                        <span class="font-bold text-retro-dark group-hover:text-retro-blue transition">我要打工 (+5k/月)</span>
                                     </label>
-                                    <span :class="hasPartTimeJob ? 'text-green' : 'text-gray'" style="font-weight: bold;">
-                                        {{ hasPartTimeJob ? '+$60,000' : '$0' }} /年
+                                    <span class="font-mono font-bold text-lg" :class="hasPartTimeJob ? 'text-retro-green' : 'text-gray-400'">
+                                        {{ hasPartTimeJob ? '+$60,000' : '$0' }}
                                     </span>
                                 </div>
-                                <div class="flex-between" style="border-top: 2px solid var(--primary); margin-top: 10px; padding-top: 10px;">
-                                    <strong>總年收入</strong>
-                                    <span class="text-green money-text">{{ formatMoney(monthlyIncome * 12) }}</span>
+                                <div class="flex justify-between items-center mt-4 pt-3 border-t-2 border-retro-blue bg-white/50 p-2 rounded-lg">
+                                    <strong class="text-retro-blue">總年收入</strong>
+                                    <span class="text-retro-blue font-mono font-bold text-xl">{{ formatMoney(monthlyIncome * 12) }}</span>
                                 </div>
-                            </div>
-
-                            <h3 style="border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px;">每月支出分配</h3>
-                            <div v-for="(val, key) in myBudget" :key="key" style="margin-bottom: 20px;">
-                                <div class="flex-between" style="font-size: 1rem;">
-                                    <span>{{ getEmoji(key) }} {{ translate(key) }}</span>
-                                    <span class="text-red font-bold">-{{ formatMoney(val) }}</span>
-                                </div>
-                                <input type="range" min="0" :max="15000" step="500" v-model.number="myBudget[key]">
                             </div>
                         </div>
 
-                        <!-- 投資分頁 -->
-                        <div v-if="tab === 'invest'" class="card">
-                            <h3 style="border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">資金分配比例</h3>
-                            <p style="font-size: 0.9rem; color: #666; margin-bottom: 20px;">
-                                您每個月存下的 <span class="text-blue font-bold">{{ formatMoney(monthlySavings) }}</span> 將如何投資？
-                            </p>
-
-                            <div v-if="monthlySavings <= 0" class="text-center" style="padding: 30px; background: #ffebee; border-radius: 15px; color: var(--accent); border: 2px dashed var(--accent);">
-                                <div style="font-size: 2rem; margin-bottom: 10px;">💸</div>
-                                <strong>透支了！沒有錢可以投資。</strong><br>請先回到「預算」分頁減少支出。
-                            </div>
-
-                            <div v-else>
-                                <div v-for="(val, key) in myAllocation" :key="key" style="margin-bottom: 20px;">
-                                    <div class="flex-between" style="font-size: 1rem;">
-                                        <span>{{ getEmoji(key) }} {{ translate(key) }}</span>
-                                        <span style="font-weight: bold; background: #eee; padding: 2px 8px; border-radius: 5px;">{{ val }}%</span>
+                        <!-- 2. 預算分配 -->
+                        <div class="mb-8">
+                            <h3 class="text-2xl font-bold text-retro-dark mb-4 flex items-center">
+                                <span class="bg-retro-red text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-2 shadow-retro-sm">2</span> 
+                                每月支出 (預算)
+                            </h3>
+                            <div class="space-y-4 px-2">
+                                <div v-for="(val, key) in myBudget" :key="key">
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="font-bold text-retro-dark flex items-center text-lg">
+                                            <span class="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full mr-3 text-sm border-2 border-retro-dark" :class="`bg-${{food:'retro-green', transport:'retro-blue', entertainment:'retro-yellow', others:'retro-red'}[key]}`">
+                                                {{ getEmoji(key) }}
+                                            </span>
+                                            {{ translate(key) }} (月)
+                                        </span>
+                                        <span class="font-mono font-bold text-retro-red text-lg">-{{ formatMoney(val) }}</span>
                                     </div>
-                                    <input type="range" min="0" max="100" step="5" v-model.number="myAllocation[key]" @input="updateChart">
+                                    <input type="range" min="0" :max="15000" step="500" 
+                                        v-model.number="myBudget[key]" 
+                                        :class="getColorClass(key)">
                                 </div>
-                                <div class="text-center" v-if="totalAllocation !== 100">
-                                    <small class="text-red" style="font-weight: bold;">⚠️ 目前總和：{{ totalAllocation }}% (請調整至 100%)</small>
+                            </div>
+                            
+                            <!-- 結餘顯示 -->
+                            <div class="mt-6 p-4 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 flex justify-between items-center">
+                                <div>
+                                    <strong class="text-retro-dark block text-lg">每月結餘</strong>
+                                    <span class="text-xs text-gray-500 font-bold">(將自動投入投資帳戶)</span>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-3xl font-mono font-bold" :class="monthlySavings < 0 ? 'text-retro-red' : 'text-retro-blue'">
+                                        {{ formatMoney(monthlySavings) }}
+                                    </div>
+                                    <div v-if="monthlySavings < 0" class="text-sm text-retro-red font-bold mt-1 animate-pulse">⚠️ 透支了！請減少支出</div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 執行按鈕 (放在左側底部) -->
-                        <button @click="runNextYear" class="btn btn-primary" style="padding: 20px; font-size: 1.3rem;" :disabled="totalAllocation !== 100 || monthlySavings < 0">
-                            📅 開始這一年 (執行)
-                        </button>
+                        <!-- 3. 投資配置 -->
+                        <div>
+                            <h3 class="text-2xl font-bold text-retro-dark mb-4 flex items-center">
+                                <span class="bg-retro-green text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-2 shadow-retro-sm">3</span> 
+                                投資分配 (結餘)
+                            </h3>
+                            
+                            <div v-if="monthlySavings <= 0" class="bg-red-50 border-2 border-dashed border-retro-red p-6 rounded-xl text-center text-retro-red">
+                                <div class="text-4xl mb-2">💸</div>
+                                <strong class="text-lg">沒有結餘可以投資</strong>
+                                <p class="text-sm mt-1 font-bold">請先調整上方預算，或是選擇打工增加收入。</p>
+                            </div>
+
+                            <div v-else class="space-y-6 px-2">
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                     <button @click="setStrategy('conservative')" class="btn-retro py-2 text-sm rounded-lg bg-white text-gray-400 hover:bg-retro-green hover:text-white">🛡️ 穩健策略</button>
+                                     <button @click="setStrategy('aggressive')" class="btn-retro py-2 text-sm rounded-lg bg-white text-gray-400 hover:bg-retro-red hover:text-white">🚀 積極策略</button>
+                                </div>
+
+                                <div v-for="(val, key) in myAllocation" :key="key">
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="font-bold text-retro-dark flex items-center text-lg">
+                                            <span class="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full mr-2 text-sm border-2 border-retro-dark">
+                                                {{ getEmoji(key) }}
+                                            </span>
+                                            {{ translate(key) }}
+                                        </span>
+                                        <span class="font-bold bg-gray-100 px-3 py-1 rounded-lg border border-gray-300">{{ val }}%</span>
+                                    </div>
+                                    <input type="range" min="0" max="100" step="5" v-model.number="myAllocation[key]" @input="updateChart" :class="getColorClass(key)">
+                                </div>
+                                <div class="text-center mt-2" v-if="totalAllocation !== 100">
+                                    <small class="text-retro-red font-bold bg-red-100 px-3 py-1 rounded-full">⚠️ 目前總和：{{ totalAllocation }}% (請調整至 100%)</small>
+                                </div>
+                                
+                                <!-- 圓餅圖預覽 -->
+                                <div class="h-40 relative flex justify-center mt-4">
+                                    <canvas id="allocationChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
 
-                    <!-- 右側：儀表板 (固定顯示) -->
-                    <div class="col-right">
-                        <!-- 存錢筒 -->
-                        <div class="card" style="background: #fffcf0; border-color: var(--secondary);">
-                            <h3 class="text-center">🎯 目標進度</h3>
-                            <div class="piggy-wrapper">
-                                <div class="piggy-fill" :style="{width: progressPercentage + '%'}"></div>
-                                <div class="piggy-text">{{ progressPercentage }}%</div>
-                                <div class="piggy-icon">🐷</div>
-                            </div>
-                            <div class="text-center money-text" style="font-size: 1.5rem; color: var(--text-color);">
-                                {{ formatMoney(currentAssets) }}
-                            </div>
-                            <div class="text-center text-sm" style="color: #888;">
-                                目標：{{ formatMoney(myGoal.amount) }}
-                            </div>
+                    <!-- 下一年按鈕 -->
+                    <button @click="runNextYear" class="btn-retro bg-retro-dark text-white w-full py-5 rounded-2xl font-bold text-2xl hover:bg-gray-800 disabled:bg-gray-300 disabled:border-gray-300 disabled:shadow-none shadow-retro flex items-center justify-center gap-3 transition transform hover:-translate-y-1 active:translate-y-0" :disabled="totalAllocation !== 100 || monthlySavings < 0">
+                        <span>📅</span> 開始這一年 (執行)
+                    </button>
+
+                </div>
+
+                <!-- 右側：儀表板 (占 5 份，電腦版固定顯示) -->
+                <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
+                    
+                    <!-- 存錢筒卡片 -->
+                    <div class="card-retro p-6 bg-yellow-50 border-retro-yellow relative overflow-hidden">
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <span class="bg-retro-dark text-white text-xs px-3 py-1 rounded-full font-bold tracking-wider">YEAR {{ year }}</span>
+                            <span class="font-bold text-retro-dark text-sm truncate max-w-[150px]">{{ myGoal.name }}</span>
+                        </div>
+                        
+                        <div class="piggy-bar-container bg-white shadow-inner">
+                            <div class="piggy-bar-fill" :style="{width: progressPercentage + '%'}"></div>
+                            <div class="piggy-text font-mono">{{ progressPercentage }}%</div>
+                            <div class="piggy-icon">🐷</div>
                         </div>
 
-                        <!-- 財務摘要 -->
-                        <div class="card">
-                            <h3>📊 財務摘要</h3>
-                            <div class="flex-between" style="margin-bottom: 10px;">
-                                <span>每月結餘</span>
-                                <span class="money-text" :class="monthlySavings < 0 ? 'text-red' : 'text-blue'">{{ formatMoney(monthlySavings) }}</span>
+                        <div class="text-center mt-6 relative z-10">
+                            <div class="text-4xl font-mono font-bold text-retro-dark mb-1">{{ formatMoney(currentAssets) }}</div>
+                            <div class="text-xs text-gray-500 font-bold bg-white/60 inline-block px-3 py-1 rounded-full backdrop-blur-sm">目標：{{ formatMoney(myGoal.amount) }}</div>
+                        </div>
+                        
+                        <!-- 裝飾背景 -->
+                        <div class="absolute -bottom-10 -right-10 text-9xl opacity-10 pointer-events-none">💰</div>
+                    </div>
+
+                    <!-- 財務摘要 -->
+                    <div class="card-retro p-6 bg-white">
+                        <h3 class="font-bold text-retro-dark mb-4 border-b-2 border-gray-100 pb-2 flex items-center">
+                            <i class="fa-solid fa-file-invoice-dollar mr-2 text-retro-blue"></i> 年度摘要
+                        </h3>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                <span class="text-gray-500 font-bold text-sm">每年存入本金</span>
+                                <span class="font-mono font-bold text-retro-blue text-lg">{{ formatMoney(yearlySavings) }}</span>
                             </div>
-                            <div class="flex-between" style="margin-bottom: 10px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
-                                <span>每年存入</span>
-                                <span class="money-text text-blue">{{ formatMoney(yearlySavings) }}</span>
-                            </div>
-                            <!-- 圓餅圖 -->
-                            <div style="height: 180px; position: relative;">
-                                <canvas id="allocationChart"></canvas>
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
+                                <span class="text-gray-500 font-bold text-sm">去年投資獲利</span>
+                                <span class="font-mono font-bold text-lg" :class="lastYearReturn >= 0 ? 'text-retro-green' : 'text-retro-red'">
+                                    {{ lastYearReturn >= 0 ? '+' : '' }}{{ formatMoney(Math.round(lastYearReturn)) }}
+                                </span>
                             </div>
                         </div>
+                        
                     </div>
 
                 </div>
             </div>
 
-            <!-- 3. 年度結算彈窗 -->
-            <div v-if="showEventModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(7, 59, 76, 0.8); z-index: 999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
-                <div class="card animate-fade-in" style="width: 90%; max-width: 450px; text-align: center; border: 5px solid var(--secondary); transform: scale(1.1);">
-                    <div style="font-size: 5rem; margin-bottom: 10px;">{{ currentEvent.icon }}</div>
-                    <h2 style="color: var(--primary); font-size: 2rem;">{{ currentEvent.title }}</h2>
-                    <p style="font-size: 1.2rem; color: #555; font-weight: bold;">{{ currentEvent.desc }}</p>
+            <!-- 3. 年度結算彈窗 (Event Modal) -->
+            <div v-if="showEventModal" class="fixed inset-0 bg-retro-dark/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+                <div class="card-retro p-8 w-full max-w-md text-center animate-fade-in border-4 border-retro-yellow transform transition-all scale-100 relative">
+                    <div class="absolute -top-6 -left-6 text-6xl rotate-12">✨</div>
                     
-                    <div style="background: #f0f9ff; padding: 20px; border-radius: 15px; margin: 25px 0; text-align: left; border: 2px solid var(--primary);">
-                        <div class="flex-between" style="margin-bottom: 10px;">
-                            <span style="color: #666;">本金投入 (年)</span> 
-                            <span class="money-text">+{{ formatNumber(lastYearSavings) }}</span>
+                    <div class="text-7xl mb-4 animate-bounce">{{ currentEvent.icon }}</div>
+                    <h2 class="text-3xl font-bold text-retro-blue mb-2">{{ currentEvent.title }}</h2>
+                    <p class="text-gray-600 font-bold mb-6 text-lg">{{ currentEvent.desc }}</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-retro-dark mb-8 text-left space-y-3 shadow-sm">
+                        <div class="flex justify-between text-sm border-b border-gray-100 pb-2">
+                            <span class="text-gray-500 font-bold">本金投入</span>
+                            <span class="font-mono font-bold text-retro-dark text-lg">+{{ formatNumber(lastYearSavings) }}</span>
                         </div>
-                        <div class="flex-between" style="margin-bottom: 10px;" :class="lastYearReturn >= 0 ? 'text-green' : 'text-red'">
-                            <span>投資損益</span> 
-                            <span class="money-text">{{ lastYearReturn >= 0 ? '+' : '' }}{{ formatNumber(Math.round(lastYearReturn)) }}</span>
+                        <div class="flex justify-between text-sm border-b border-gray-100 pb-2">
+                            <span class="text-gray-500 font-bold">投資損益</span>
+                            <span class="font-mono font-bold text-lg" :class="lastYearReturn >= 0 ? 'text-retro-green' : 'text-retro-red'">
+                                {{ lastYearReturn >= 0 ? '+' : '' }}{{ formatNumber(Math.round(lastYearReturn)) }}
+                            </span>
                         </div>
-                        <hr style="border: 1px dashed #ccc; margin: 15px 0;">
-                        <div class="flex-between">
-                            <span style="font-weight: bold;">目前總資產</span> 
-                            <span class="text-blue money-text" style="font-size: 1.5rem;">{{ formatMoney(Math.round(currentAssets)) }}</span>
+                        <div class="pt-1 flex justify-between items-center bg-gray-50 -mx-5 -mb-5 p-4 rounded-b-xl border-t-2 border-retro-dark">
+                            <span class="font-bold text-retro-dark">目前總資產</span>
+                            <span class="font-mono font-bold text-2xl text-retro-blue">{{ formatMoney(Math.round(currentAssets)) }}</span>
                         </div>
                     </div>
 
-                    <button @click="closeEventModal" class="btn btn-yellow w-full" style="font-size: 1.2rem; padding: 15px;">繼續努力 💪</button>
+                    <button @click="closeEventModal" class="btn-retro bg-retro-yellow text-retro-dark w-full py-4 rounded-xl font-bold hover:bg-yellow-300 text-xl shadow-retro-sm">
+                        繼續努力 💪
+                    </button>
                 </div>
             </div>
 
             <!-- 4. 通關畫面 -->
-            <div v-if="view === 'success'" class="text-center animate-fade-in" style="padding-top: 50px;">
-                <div style="font-size: 6rem;">🎉</div>
-                <h1 style="color: var(--primary); font-size: 3rem;">夢想達成！</h1>
-                <p style="font-size: 1.2rem;">恭喜你！在第 <strong style="color: var(--accent); font-size: 1.5rem;">{{ year }}</strong> 年存到了目標金額！</p>
+            <div v-if="view === 'success'" class="flex flex-col items-center justify-center h-[80vh] animate-fade-in text-center p-4">
+                <div class="text-9xl mb-6 animate-bounce">🎉</div>
+                <h1 class="text-6xl text-retro-dark mb-4 drop-shadow-sm font-bold">夢想達成！</h1>
+                <p class="text-2xl text-gray-500 font-bold mb-10">
+                    恭喜你！在第 <span class="text-retro-red text-4xl font-display mx-2">{{ year }}</span> 年存到了目標金額！
+                </p>
                 
-                <div class="card" style="margin-top: 40px; border-color: var(--success); background: #f0fff4; max-width: 600px; margin-left: auto; margin-right: auto;">
-                    <h3>{{ myGoal.name }}</h3>
-                    <div class="text-big text-green" style="font-size: 4rem;">{{ formatMoney(Math.round(currentAssets)) }}</div>
-                    <p style="font-size: 1.1rem; color: #666; margin-top: 10px;">原訂目標：{{ formatNumber(myGoal.amount) }}</p>
+                <div class="card-retro p-10 w-full max-w-lg bg-green-50 border-retro-green mb-10 shadow-retro-md transform rotate-1">
+                    <h3 class="text-2xl font-bold text-retro-dark mb-4 opacity-70">{{ myGoal.name }}</h3>
+                    <div class="text-6xl font-mono font-bold text-retro-green mb-4">{{ formatMoney(Math.round(currentAssets)) }}</div>
+                    <div class="text-gray-500 font-bold text-lg bg-white/50 inline-block px-4 py-1 rounded-full">原訂目標：{{ formatNumber(myGoal.amount) }}</div>
                 </div>
 
-                <button @click="resetGame" class="btn btn-primary" style="margin-top: 40px; padding: 15px 30px; font-size: 1.2rem;">設定新目標 🚀</button>
+                <button @click="resetGame" class="btn-retro bg-retro-blue text-white px-10 py-5 rounded-2xl font-bold text-2xl hover:bg-sky-600 shadow-retro transition hover:-translate-y-1">
+                    設定新目標 🚀
+                </button>
             </div>
 
-        </div>
+        </main>
     </div>
 
     <script>
@@ -397,21 +444,31 @@
                 setTimeout(initApp, 100); return;
             }
 
-            const { createApp, ref, computed, watch, onMounted, nextTick } = Vue;
-            
+            const { createApp, ref, computed, watch, nextTick, onMounted } = Vue;
+
             const BASE_SALARY = 20000;
             const PART_TIME_SALARY = 5000;
+            
+            const FATE_CARDS = [
+                { title: "大牛市！", effect: { stocks: 1.25, etf: 1.10, savings: 1.005, crypto: 1.5 }, desc: "股市狂飆，你的資產大幅增值！", icon: "🚀" },
+                { title: "金融海嘯", effect: { stocks: 0.70, etf: 0.90, savings: 1.00, crypto: 0.4 }, desc: "全球經濟衰退，投資部位縮水...", icon: "📉" },
+                { title: "穩健成長", effect: { stocks: 1.08, etf: 1.05, savings: 1.01, crypto: 1.0 }, desc: "風平浪靜的一年，資產穩步累積。", icon: "📈" },
+                { title: "通膨升溫", effect: { stocks: 0.95, etf: 0.98, savings: 0.98, crypto: 0.9 }, desc: "物價上漲，錢變薄了...", icon: "💸" },
+                { title: "獨角獸誕生", effect: { stocks: 1.1, etf: 1.02, savings: 1.0, crypto: 3.0 }, desc: "新創產業起飛，高風險投資大賺！", icon: "🦄" },
+                { title: "科技泡沫", effect: { stocks: 0.85, etf: 0.95, savings: 1.00, crypto: 0.5 }, desc: "科技股修正，資產受到衝擊。", icon: "💥" }
+            ];
 
             createApp({
                 setup() {
                     const view = ref('setup'); 
-                    const tab = ref('budget'); 
                     const year = ref(0);
                     const showEventModal = ref(false);
+                    const drawnCardIndices = ref([]);
                     
                     const myGoal = ref({ name: '', amount: 300000 });
                     const currentAssets = ref(0);
-                    const hasPartTimeJob = ref(false); 
+                    const hasPartTimeJob = ref(false);
+                    const tab = ref('budget');
                     
                     const myBudget = ref({ food: 6000, transport: 1500, entertainment: 2000, others: 1000 });
                     const myAllocation = ref({ savings: 50, etf: 30, stocks: 20, crypto: 0 });
@@ -427,9 +484,7 @@
                         { name: '第一桶金 💰', amount: 1000000, icon: '🏦' }
                     ];
 
-                    const selectGoal = (g) => {
-                        myGoal.value = { ...g };
-                    };
+                    const selectGoal = (g) => { myGoal.value = { ...g }; };
 
                     const startGame = () => {
                         if(!myGoal.value.name || myGoal.value.amount <= 0) return alert("請設定目標！");
@@ -440,18 +495,10 @@
                     };
 
                     const monthlyIncome = computed(() => BASE_SALARY + (hasPartTimeJob.value ? PART_TIME_SALARY : 0));
-                    
-                    const monthlySavings = computed(() => {
-                        const monthlyExpense = Object.values(myBudget.value).reduce((a, b) => a + b, 0);
-                        return monthlyIncome.value - monthlyExpense;
-                    });
-                    
+                    const monthlySavings = computed(() => monthlyIncome.value - Object.values(myBudget.value).reduce((a, b) => a + b, 0));
                     const yearlySavings = computed(() => monthlySavings.value * 12);
-
-                    const totalAllocation = computed(() => {
-                        return Object.values(myAllocation.value).reduce((a,b)=>a+b, 0);
-                    });
-
+                    const totalAllocation = computed(() => Object.values(myAllocation.value).reduce((a,b)=>a+b, 0));
+                    
                     const progressPercentage = computed(() => {
                         if(myGoal.value.amount <= 0) return 0;
                         return Math.min(100, Math.round((currentAssets.value / myGoal.value.amount) * 100));
@@ -463,40 +510,26 @@
                         const savings = yearlySavings.value;
                         lastYearSavings.value = savings;
 
-                        const rates = {
-                            savings: 0.01,
-                            etf: 0.05 + (Math.random() * 0.1 - 0.05),
-                            stocks: 0.08 + (Math.random() * 0.3 - 0.15),
-                            crypto: 0.15 + (Math.random() * 0.8 - 0.4)
-                        };
+                        // 隨機抽卡 (無限循環)
+                        const card = FATE_CARDS[Math.floor(Math.random() * FATE_CARDS.length)];
+                        currentEvent.value = card;
 
+                        // 計算投資損益
                         const baseForInterest = currentAssets.value + (savings / 2);
-                        
                         let investmentReturn = 0;
                         if (baseForInterest > 0) {
-                             investmentReturn += baseForInterest * (myAllocation.value.savings/100) * rates.savings;
-                             investmentReturn += baseForInterest * (myAllocation.value.etf/100) * rates.etf;
-                             investmentReturn += baseForInterest * (myAllocation.value.stocks/100) * rates.stocks;
-                             investmentReturn += baseForInterest * (myAllocation.value.crypto/100) * rates.crypto;
+                             investmentReturn += baseForInterest * (myAllocation.value.savings/100) * (card.effect.savings - 1);
+                             investmentReturn += baseForInterest * (myAllocation.value.etf/100) * (card.effect.etf - 1);
+                             investmentReturn += baseForInterest * (myAllocation.value.stocks/100) * (card.effect.stocks - 1);
+                             investmentReturn += baseForInterest * (myAllocation.value.crypto/100) * (card.effect.crypto - 1);
                         }
 
                         lastYearReturn.value = investmentReturn;
                         currentAssets.value += savings + investmentReturn;
                         year.value++;
 
-                        setEventText(rates);
                         showEventModal.value = true;
-                    };
-
-                    const setEventText = (rates) => {
-                        const marketAvg = (rates.etf + rates.stocks) / 2;
-                        if (marketAvg > 0.15) {
-                            currentEvent.value = { title: "大牛市！", desc: "市場氣氛熱絡，資產大幅增值！", icon: "🚀" };
-                        } else if (marketAvg < -0.05) {
-                            currentEvent.value = { title: "金融海嘯", desc: "全球經濟衰退，投資部位縮水...", icon: "📉" };
-                        } else {
-                            currentEvent.value = { title: "平穩的一年", desc: "這一年風平浪靜，資產穩步累積。", icon: "📅" };
-                        }
+                        saveMyGroupData();
                     };
 
                     const closeEventModal = () => {
@@ -509,21 +542,65 @@
 
                     const resetGame = () => {
                         if(confirm("確定重置？")) {
+                            localStorage.removeItem('yixin_offline_data_v5');
                             view.value = 'setup';
                             currentAssets.value = 0;
                             year.value = 0;
                         }
                     };
 
+                    // Helpers
+                    const formatNumber = (num) => new Intl.NumberFormat().format(num);
+                    const formatMoney = (val) => '$' + formatNumber(Math.round(val));
+                    const translate = (key) => ({ food: '伙食', transport: '交通', entertainment: '娛樂', others: '雜支', savings: '定存', etf: 'ETF', stocks: '股票', crypto: '虛擬幣' }[key] || key);
+                    const getEmoji = (key) => ({ food: '🍱', transport: '🚌', entertainment: '🎮', others: '🛍️', savings: '🐷', etf: '📈', stocks: '🚀', crypto: '🪙' }[key] || '💰');
+                    const getColorClass = (key) => `accent-${{food:'retro-green', transport:'retro-blue', entertainment:'retro-yellow', others:'retro-red', savings:'retro-green', etf:'retro-blue', stocks:'retro-yellow', crypto:'retro-red'}[key]}`;
+                    
+                    // 快速設定策略
+                    const setStrategy = (type) => {
+                        if (type === 'conservative') myAllocation.value = { savings: 70, etf: 30, stocks: 0, crypto: 0 };
+                        if (type === 'aggressive') myAllocation.value = { savings: 0, etf: 20, stocks: 50, crypto: 30 };
+                        updateChart();
+                    };
+
+                    const launchConfetti = () => {
+                        if (typeof confetti !== 'undefined') {
+                            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                        }
+                    };
+                    
+                    const saveMyGroupData = () => {
+                        const data = {
+                            myGoal: myGoal.value, currentAssets: currentAssets.value, year: year.value,
+                            hasPartTimeJob: hasPartTimeJob.value, myBudget: myBudget.value, myAllocation: myAllocation.value, view: view.value
+                        };
+                        localStorage.setItem('yixin_offline_data_v5', JSON.stringify(data));
+                    };
+                    
+                    const loadSavedData = () => {
+                        const saved = localStorage.getItem('yixin_offline_data_v5');
+                        if (saved) {
+                            try {
+                                const data = JSON.parse(saved);
+                                if(data.myGoal) myGoal.value = data.myGoal;
+                                if(data.currentAssets !== undefined) currentAssets.value = data.currentAssets;
+                                if(data.year) year.value = data.year;
+                                if(data.hasPartTimeJob !== undefined) hasPartTimeJob.value = data.hasPartTimeJob;
+                                if(data.myBudget) myBudget.value = data.myBudget;
+                                if(data.myAllocation) myAllocation.value = data.myAllocation;
+                                if(data.view && data.view !== 'setup') view.value = 'game';
+                            } catch(e) {}
+                        }
+                    };
+
+                    // Chart
                     let chartInstance = null;
                     const updateChart = () => {
                         if (typeof Chart === 'undefined') return;
                         const ctx = document.getElementById('allocationChart');
                         if (!ctx) return;
-
                         const data = [myAllocation.value.savings, myAllocation.value.etf, myAllocation.value.stocks, myAllocation.value.crypto];
                         const bgColors = ['#06D6A0', '#118AB2', '#FFD166', '#EF476F'];
-
                         if (chartInstance) {
                             chartInstance.data.datasets[0].data = data;
                             chartInstance.update();
@@ -535,23 +612,16 @@
                             });
                         }
                     };
-                    
-                    const formatNumber = (num) => new Intl.NumberFormat().format(num);
-                    const formatMoney = (val) => '$' + formatNumber(Math.round(val));
-                    const translate = (key) => ({ food: '伙食', transport: '交通', entertainment: '娛樂', others: '雜支', savings: '定存', etf: 'ETF', stocks: '股票', crypto: '虛擬幣' }[key] || key);
-                    const getEmoji = (key) => ({ food: '🍱', transport: '🚌', entertainment: '🎮', others: '🛍️', savings: '🐷', etf: '📈', stocks: '🏢', crypto: '🪙' }[key] || '💰');
-                    
-                    const launchConfetti = () => {
-                        if (typeof confetti !== 'undefined') {
-                            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
-                        }
-                    };
 
-                    // 自動切換分頁時更新圖表
                     watch(tab, (newVal) => {
-                        if (newVal === 'invest') {
-                            nextTick(() => updateChart());
-                        }
+                        if (newVal === 'invest') nextTick(() => updateChart());
+                    });
+                    
+                    watch([myBudget, myAllocation, hasPartTimeJob], saveMyGroupData, { deep: true });
+
+                    onMounted(() => {
+                        loadSavedData();
+                        if(view.value === 'game') setTimeout(updateChart, 500);
                     });
 
                     return {
@@ -560,8 +630,7 @@
                         currentEvent, lastYearSavings, lastYearReturn,
                         presetGoals, selectGoal, startGame, runNextYear, closeEventModal, resetGame,
                         monthlyIncome, monthlySavings, yearlySavings, totalAllocation, progressPercentage,
-                        formatNumber, formatMoney, translate, getEmoji, updateChart,
-                        INCOME: computed(() => monthlyIncome.value * 12)
+                        formatNumber, formatMoney, translate, getEmoji, updateChart, getColorClass, setStrategy
                     };
                 }
             }).mount('#app');
